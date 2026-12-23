@@ -1,12 +1,22 @@
 
 import { Global, Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
-import { APP_FILTER } from '@nestjs/core';
-
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import {
+  APP_FILTER,
+  APP_GUARD,
+  APP_INTERCEPTOR,
+} from '@nestjs/core';
+import { JwtModule } from '@nestjs/jwt';
+import type { JwtSignOptions } from '@nestjs/jwt';
 import { envSchemaValidation } from './configuration/env-schema-validation.js';
 import configuration from './configuration/config-mapping.js';
 import { PrismaModule } from './database/prisma.module.js';
 import { CustomExceptionFilter } from './filters/custom-exception.filter.js';
+import { TransformResponseInterceptor } from './interceptors/transform-response.interceptor.js';
+import { LoggerInterceptor } from './interceptors/logger.interceptor.js';
+import { JwtStrategy } from './guards/jwt.strategy.js';
+import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
+import { RolesGuard } from './guards/roles.guard.js';
 
 @Global()
 @Module({
@@ -17,14 +27,41 @@ import { CustomExceptionFilter } from './filters/custom-exception.filter.js';
       load: [configuration],
       validationSchema: envSchemaValidation,
     }),
+        JwtModule.registerAsync({
+      global: true,
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        secret: configService.getOrThrow<string>('jwt.secret'),
+        signOptions: {
+          expiresIn: configService.getOrThrow<string>(
+            'jwt.expiresIn',
+          ) as JwtSignOptions['expiresIn'],
+        },
+      }),
+    }),
 
     PrismaModule,
   ],
   providers: [
+    JwtStrategy,
+    RolesGuard,
+     {
+    provide: APP_GUARD,
+    useClass: JwtAuthGuard,
+  },
     {
       provide: APP_FILTER,
       useClass: CustomExceptionFilter,
     },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: TransformResponseInterceptor,
+    },
+      {
+    provide: APP_INTERCEPTOR,
+    useClass: LoggerInterceptor,
+  },
   ],
   exports: [ConfigModule, PrismaModule],
 })

@@ -1,0 +1,18 @@
+export const API_TAGS = {
+  GENERAL: 'General',
+  AUTH: 'Authentication',
+  USERS: 'Users',
+  PRODUCTS: 'Products',
+  CATEGORIES: 'Categories',
+  BRANDS: 'Brands',
+  CART: 'Cart',
+  ORDERS: 'Orders',
+  PAYMENTS: 'Payments',
+  REVIEWS: 'Reviews',
+  WISHLIST: 'Wishlist',
+  INVENTORY: 'Inventory',
+  COUPONS: 'Coupons',
+  ADDRESSES: 'Addresses',
+  SHIPPING: 'Shipping',
+  ADMIN: 'Admin',
+} as const;

@@ -1,4 +1,6 @@
+
 import { Test, TestingModule } from '@nestjs/testing';
+
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 
@@ -14,9 +16,9 @@ describe('AppController', () => {
     appController = app.get<AppController>(AppController);
   });
 
-  describe('root', () => {
+  describe('getWelcome', () => {
     it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
+      expect(appController.getWelcome()).toBe('Hello World!');
     });
   });
 });
