@@ -8,6 +8,11 @@ import {
 } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import type { JwtSignOptions } from '@nestjs/jwt';
+import {
+  ThrottlerGuard,
+  ThrottlerModule,
+} from '@nestjs/throttler';
+
 import { envSchemaValidation } from './configuration/env-schema-validation.js';
 import configuration from './configuration/config-mapping.js';
 import { PrismaModule } from './database/prisma.module.js';
@@ -27,7 +32,8 @@ import { RolesGuard } from './guards/roles.guard.js';
       load: [configuration],
       validationSchema: envSchemaValidation,
     }),
-        JwtModule.registerAsync({
+
+    JwtModule.registerAsync({
       global: true,
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -41,28 +47,44 @@ import { RolesGuard } from './guards/roles.guard.js';
       }),
     }),
 
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 100,
+      },
+    ]),
+
     PrismaModule,
   ],
+
   providers: [
     JwtStrategy,
     RolesGuard,
-     {
-    provide: APP_GUARD,
-    useClass: JwtAuthGuard,
-  },
+
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+
     {
       provide: APP_FILTER,
       useClass: CustomExceptionFilter,
     },
+
     {
       provide: APP_INTERCEPTOR,
       useClass: TransformResponseInterceptor,
     },
-      {
-    provide: APP_INTERCEPTOR,
-    useClass: LoggerInterceptor,
-  },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: LoggerInterceptor,
+    },
   ],
-  exports: [ConfigModule, PrismaModule],
+
+  exports: [ConfigModule, PrismaModule, RolesGuard],
 })
 export class CoreModule {}

@@ -32,7 +32,6 @@ export class LoggerInterceptor implements NestInterceptor {
     const response = httpContext.getResponse<HttpResponse>();
 
     const { method, url } = request;
-
     const startTime = Date.now();
 
     return next.handle().pipe(
@@ -41,14 +40,6 @@ export class LoggerInterceptor implements NestInterceptor {
           const duration = Date.now() - startTime;
 
           this.logger.log(
-            `${method} ${url} ${response.statusCode} - ${duration}ms`,
-          );
-        },
-
-        error: () => {
-          const duration = Date.now() - startTime;
-
-          this.logger.error(
             `${method} ${url} ${response.statusCode} - ${duration}ms`,
           );
         },

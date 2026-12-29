@@ -13,7 +13,7 @@ export class AppController {
   constructor(
     private readonly appService: AppService,
   ) {}
-// @Public()
+@Public()
 @Get('welcome')
 @ApiOperation({
   summary: 'Welcome endpoint',
